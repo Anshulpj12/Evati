@@ -1,8 +1,48 @@
 {
-  "project_name": "",
-  "created_at": "",
-  "total_parts": 0,
-  "parts": [],
+  "project_name": "Evati",
+  "created_at": "2026-12-18T01:15:53+05:30",
+  "total_parts": 4,
+  "parts": [
+    {
+      "part_number": 1,
+      "title": "Driver Auth, Home Dashboard & Journey History",
+      "status": "UNCLAIMED",
+      "assigned_to": null,
+      "claimed_at": null,
+      "completed_at": null,
+      "file": ".hackathon/parts/part-1.md",
+      "workspace": "workspace/part-1/"
+    },
+    {
+      "part_number": 2,
+      "title": "Background GPS Monitoring, Crash Detection & Safety Timer",
+      "status": "UNCLAIMED",
+      "assigned_to": null,
+      "claimed_at": null,
+      "completed_at": null,
+      "file": ".hackathon/parts/part-2.md",
+      "workspace": "workspace/part-2/"
+    },
+    {
+      "part_number": 3,
+      "title": "Firebase Backend, Hospital/Service Portal & Alert Dispatch",
+      "status": "UNCLAIMED",
+      "assigned_to": null,
+      "claimed_at": null,
+      "completed_at": null,
+      "file": ".hackathon/parts/part-3.md",
+      "workspace": "workspace/part-3/"
+    },
+    {
+      "part_number": 4,
+      "title": "Interactive 100 km Safety Map, Red Hotspots & Offline Caching",
+      "status": "UNCLAIMED",
+      "assigned_to": null,
+      "claimed_at": null,
+      "completed_at": null,
+      "file": ".hackathon/parts/part-4.md",
+      "workspace": "workspace/part-4/"
+    }
+  ],
   "team_members": []
 }
-
