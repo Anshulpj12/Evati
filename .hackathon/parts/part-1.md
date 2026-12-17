@@ -1,6 +1,6 @@
 # Part 1: Driver Auth, Home Dashboard & Journey History
 
-**Status:** 🔴 UNCLAIMED
+**Status:** 🟡 CLAIMED by anshul prajapati
 
 ---
 
@@ -27,11 +27,11 @@ Inside `workspace/part-1/`:
 - All code is isolated inside `workspace/part-1/`.
 
 ### Assigned To
-_Unclaimed_
+anshul prajapati
 
 ### Timestamps
 - **Created:** 2026-12-18T01:28:21+05:30
-- **Claimed:** —
+- **Claimed:** 2026-12-18T01:56:01+05:30
 - **Completed:** —
 
 ### Notes

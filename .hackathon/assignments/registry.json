@@ -6,9 +6,9 @@
     {
       "part_number": 1,
       "title": "Driver Auth, Home Dashboard & Journey History",
-      "status": "UNCLAIMED",
-      "assigned_to": null,
-      "claimed_at": null,
+      "status": "CLAIMED",
+      "assigned_to": "anshul prajapati",
+      "claimed_at": "2026-12-18T01:56:01+05:30",
       "completed_at": null,
       "file": ".hackathon/parts/part-1.md",
       "workspace": "workspace/part-1/"
@@ -44,5 +44,7 @@
       "workspace": "workspace/part-4/"
     }
   ],
-  "team_members": []
+  "team_members": [
+    "anshul prajapati"
+  ]
 }
