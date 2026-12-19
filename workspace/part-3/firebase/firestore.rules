@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAssignedHospitalOwner(alertData) {
+      return alertData.assignedHospitalId != null
+        && exists(/databases/$(database)/documents/emergency_providers/$(alertData.assignedHospitalId))
+        && get(/databases/$(database)/documents/emergency_providers/$(alertData.assignedHospitalId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Part 1: Driver profiles and nested vehicle subcollection
+    match /drivers/{uid} {
+      allow read, write: if isOwner(uid) || isAdmin();
+
+      match /vehicles/{vehicleId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    // Part 1: Top-level vehicles collection
+    match /vehicles/{vehicleId} {
+      allow read: if isSignedIn() && (resource.data.driverUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.driverUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && (resource.data.driverUid == request.auth.uid || isAdmin())
+        && request.resource.data.driverUid == resource.data.driverUid;
+      allow delete: if isSignedIn() && (resource.data.driverUid == request.auth.uid || isAdmin());
+    }
+
+    // Part 1: Journey records
+    match /journeys/{journeyId} {
+      allow read: if isSignedIn() && (resource.data.driverUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.driverUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && (resource.data.driverUid == request.auth.uid || isAdmin())
+        && request.resource.data.driverUid == resource.data.driverUid;
+      allow delete: if isSignedIn() && (resource.data.driverUid == request.auth.uid || isAdmin());
+    }
+
+    // Part 3: Emergency providers (hospitals, ambulances, emergency services, repair shops)
+    // Providers cannot self-verify on create or modify verificationStatus / ownerUid on update.
+    match /emergency_providers/{providerId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.verificationStatus == 'PENDING'
+        && request.resource.data.providerType in ['HOSPITAL', 'AMBULANCE', 'EMERGENCY_SERVICE', 'REPAIR_SHOP'];
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.verificationStatus == resource.data.verificationStatus
+      );
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // Part 2/3/4: Emergency alerts (authenticated read supports Part 4 1-2 km recent accident feed)
+    match /emergency_alerts/{alertId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.driverUid == request.auth.uid
+        && request.resource.data.status == 'CREATED'
+        && request.resource.data.triggerSource in ['AUTO_TIMER_EXPIRED', 'MANUAL_SOS'];
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && (resource.data.driverUid == request.auth.uid || isAssignedHospitalOwner(resource.data))
+        && request.resource.data.driverUid == resource.data.driverUid
+      );
+      allow delete: if isAdmin();
+
+      // Immutable dispatch audit logs written exclusively by Cloud Functions (Admin SDK)
+      match /dispatch_logs/{logId} {
+        allow read: if isAdmin() || (
+          isSignedIn() && (
+            get(/databases/$(database)/documents/emergency_alerts/$(alertId)).data.driverUid == request.auth.uid
+            || isAssignedHospitalOwner(get(/databases/$(database)/documents/emergency_alerts/$(alertId)).data)
+          )
+        );
+        allow write: if false;
+      }
+    }
+
+    // CollectionGroup rule for dispatch_logs (Admin SDK writes only)
+    match /{path=**}/dispatch_logs/{logId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Part 2/3: Live user locations restricted strictly to owning uid
+    match /user_locations/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Part 3/4: Aggregated accident hotspots (authenticated read for 100 km safety map, Admin SDK writes only)
+    match /accident_hotspots/{hotspotId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

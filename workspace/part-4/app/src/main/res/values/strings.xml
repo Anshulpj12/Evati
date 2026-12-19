@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Evati</string>
+    <string name="safety_map_title">Safety Map</string>
+    <string name="offline_cache_ready">Offline map ready</string>
+    <string name="offline_cache_downloading">Caching 100 km safety zone</string>
+</resources>
