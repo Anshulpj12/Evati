@@ -1,6 +1,6 @@
 # Part 3: Firebase Backend, Hospital/Service Portal & Alert Dispatch
 
-**Status:** 🔴 UNCLAIMED
+**Status:** 🔵 IN_PROGRESS by anshul prajapati
 
 ---
 
@@ -27,11 +27,11 @@ Inside `workspace/part-3/`:
 - All code is isolated inside `workspace/part-3/`.
 
 ### Assigned To
-_Unclaimed_
+anshul prajapati
 
 ### Timestamps
 - **Created:** 2026-12-18T01:28:21+05:30
-- **Claimed:** —
+- **Claimed:** 2026-12-19T21:03:38+05:30
 - **Completed:** —
 
 ### Notes

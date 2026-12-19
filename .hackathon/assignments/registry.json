@@ -26,9 +26,9 @@
     {
       "part_number": 3,
       "title": "Firebase Backend, Hospital/Service Portal & Alert Dispatch",
-      "status": "UNCLAIMED",
-      "assigned_to": null,
-      "claimed_at": null,
+      "status": "IN_PROGRESS",
+      "assigned_to": "anshul prajapati",
+      "claimed_at": "2026-12-19T21:03:38+05:30",
       "completed_at": null,
       "file": ".hackathon/parts/part-3.md",
       "workspace": "workspace/part-3/"
@@ -36,9 +36,9 @@
     {
       "part_number": 4,
       "title": "Interactive 100 km Safety Map, Red Hotspots & Offline Caching",
-      "status": "UNCLAIMED",
-      "assigned_to": null,
-      "claimed_at": null,
+      "status": "IN_PROGRESS",
+      "assigned_to": "anshul prajapati",
+      "claimed_at": "2026-12-19T21:03:38+05:30",
       "completed_at": null,
       "file": ".hackathon/parts/part-4.md",
       "workspace": "workspace/part-4/"
