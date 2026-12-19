@@ -1,0 +1,30 @@
+<!--
+  Merge snippet for Evati Part 2 (Background GPS Monitoring, Crash Detection & Safety Timer).
+  Copy these permissions into the unified app's <manifest> and the service/receiver/activity
+  entries into <application>. Every component sets android:exported explicitly.
+-->
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+<!-- Inside <application>: -->
+<activity
+    android:name="com.evati.part2.ui.SafetyCheckPromptActivity"
+    android:exported="false"
+    android:launchMode="singleTop"
+    android:showWhenLocked="true"
+    android:turnScreenOn="true" />
+
+<service
+    android:name="com.evati.part2.service.JourneyMonitoringService"
+    android:exported="false"
+    android:foregroundServiceType="location" />
+
+<receiver
+    android:name="com.evati.part2.service.SafetyTimerAlarmReceiver"
+    android:exported="false" />

@@ -16,9 +16,9 @@
     {
       "part_number": 2,
       "title": "Background GPS Monitoring, Crash Detection & Safety Timer",
-      "status": "UNCLAIMED",
-      "assigned_to": null,
-      "claimed_at": null,
+      "status": "IN_PROGRESS",
+      "assigned_to": "Kaushik",
+      "claimed_at": "2026-12-20T00:55:21+05:30",
       "completed_at": null,
       "file": ".hackathon/parts/part-2.md",
       "workspace": "workspace/part-2/"
@@ -45,6 +45,7 @@
     }
   ],
   "team_members": [
-    "anshul prajapati"
+    "anshul prajapati",
+    "Kaushik"
   ]
 }
