@@ -2,7 +2,9 @@ package com.evati.part2.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.evati.part2.contract.SafetyState
+import com.evati.part2.permissions.LocationPermissionHelper
+import com.evati.part2.permissions.PermissionPolicy
 import com.evati.part2.service.JourneyMonitoringService
 
 /**
@@ -40,16 +44,32 @@ class SafetyCheckPromptActivity : ComponentActivity() {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val state by JourneyMonitoringService.telemetryState.collectAsState()
+                    val permissionLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.RequestMultiplePermissions()
+                    ) {
+                        val next = LocationPermissionHelper.nextDecision(this)
+                        if (next.step == PermissionPolicy.Step.ALL_GRANTED) {
+                            JourneyMonitoringService.startJourney(
+                                context = this,
+                                journeyId = "journey_${System.currentTimeMillis()}"
+                            )
+                        }
+                    }
                     SafetyCheckScreen(
                         state = state,
                         onImSafe = { ManualSosButtonHandler.markDriverSafe(this) },
                         onExtend = { ManualSosButtonHandler.extendSafetyTimer(this) },
                         onManualSos = { ManualSosButtonHandler.triggerImmediateSos(this) },
                         onStartJourney = {
-                            JourneyMonitoringService.startJourney(
-                                context = this,
-                                journeyId = "journey_${System.currentTimeMillis()}"
-                            )
+                            val decision = LocationPermissionHelper.nextDecision(this)
+                            if (decision.step == PermissionPolicy.Step.ALL_GRANTED) {
+                                JourneyMonitoringService.startJourney(
+                                    context = this,
+                                    journeyId = "journey_${System.currentTimeMillis()}"
+                                )
+                            } else {
+                                permissionLauncher.launch(decision.permissionsToRequest.toTypedArray())
+                            }
                         },
                         onStopJourney = { JourneyMonitoringService.stopJourney(this) }
                     )

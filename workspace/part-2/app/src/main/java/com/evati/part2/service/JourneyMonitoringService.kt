@@ -92,6 +92,12 @@ class JourneyMonitoringService : Service(), JourneyTelemetryBridge {
             }
 
             ACTION_STOP_JOURNEY -> {
+                if (!timerManager.stopJourney()) {
+                    _telemetryState.update {
+                        it.copy(lastErrorMessage = "Cannot stop journey during an active safety countdown.")
+                    }
+                    return START_STICKY
+                }
                 stopJourneyMonitoring()
                 stopSelf()
                 return START_NOT_STICKY

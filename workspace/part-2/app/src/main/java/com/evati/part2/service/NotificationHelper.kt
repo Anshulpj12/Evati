@@ -1,12 +1,16 @@
 package com.evati.part2.service
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.evati.part2.R
 import com.evati.part2.ui.SafetyCheckPromptActivity
 
@@ -82,13 +86,18 @@ class NotificationHelper(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
-            .setFullScreenIntent(pendingFullScreen, true)
             .setContentIntent(pendingFullScreen)
             .addAction(
                 android.R.drawable.checkbox_on_background,
                 context.getString(R.string.action_im_safe),
                 actionPendingIntent(SafetyTimerAlarmReceiver.ACTION_IM_SAFE, REQ_IM_SAFE)
             )
+
+        val canFullScreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+            manager.canUseFullScreenIntent()
+        if (canFullScreen) {
+            builder.setFullScreenIntent(pendingFullScreen, true)
+        }
 
         if (extensionsRemaining > 0) {
             builder.addAction(
@@ -108,15 +117,24 @@ class NotificationHelper(private val context: Context) {
     }
 
     fun showMonitoringNotification(speedKmh: Double) {
+        if (!canPostNotifications()) return
         manager.notify(NOTIFICATION_MONITORING_ID, buildMonitoringNotification(speedKmh))
     }
 
     fun showSafetyCheckNotification(remainingSeconds: Long, extensionsRemaining: Int) {
+        if (!canPostNotifications()) return
         manager.notify(
             NOTIFICATION_SAFETY_ALERT_ID,
             buildSafetyCheckNotification(remainingSeconds, extensionsRemaining)
         )
     }
+
+    private fun canPostNotifications(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
 
     fun cancelSafetyCheckNotification() {
         manager.cancel(NOTIFICATION_SAFETY_ALERT_ID)

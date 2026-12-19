@@ -7,6 +7,7 @@ import com.evati.part2.contract.TriggerSource
  */
 enum class TimerStatus {
     IDLE,
+    MONITORING,
     COUNTDOWN_ACTIVE,
     CANCELLED,
     SOS_SENT,
@@ -51,6 +52,7 @@ sealed class StartCountdownResult {
     data class Started(val deadlineEpochMs: Long, val remainingMs: Long) : StartCountdownResult()
     data object AlreadyActive : StartCountdownResult()
     data object BlockedSosAlreadySent : StartCountdownResult()
+    data object NotMonitoring : StartCountdownResult()
 }
 
 sealed class ExtendTimerResult {
@@ -109,21 +111,41 @@ class SafetyTimerManager(
     val currentState: PersistedSafetyTimerState get() = state
 
     /**
-     * Binds the manager to a new journey. Resets [PersistedSafetyTimerState.sosSentForJourney]
-     * only when switching to a different non-empty [journeyId].
+     * Binds the manager to a journey and enters [TimerStatus.MONITORING] unless a countdown is
+     * already active or an SOS has already been sent for that same journey.
      */
     fun beginJourney(journeyId: String) {
-        if (state.journeyId == journeyId && state.sosSentForJourney) {
+        if (state.journeyId == journeyId &&
+            (state.sosSentForJourney || state.status == TimerStatus.COUNTDOWN_ACTIVE)
+        ) {
             return
         }
-        if (state.journeyId != journeyId) {
-            state = PersistedSafetyTimerState(journeyId = journeyId, status = TimerStatus.IDLE)
+        if (state.journeyId != journeyId || state.status != TimerStatus.MONITORING) {
+            state = PersistedSafetyTimerState(journeyId = journeyId, status = TimerStatus.MONITORING)
             store.save(state)
         }
     }
 
     /**
+     * Stops journey monitoring. Refused while a safety countdown is active so the driver cannot
+     * accidentally suppress an in-progress crash check.
+     */
+    fun stopJourney(): Boolean {
+        if (state.status == TimerStatus.COUNTDOWN_ACTIVE) {
+            return false
+        }
+        state = state.copy(
+            status = TimerStatus.IDLE,
+            deadlineEpochMs = 0L,
+            extensionsUsed = 0
+        )
+        store.save(state)
+        return true
+    }
+
+    /**
      * Starts a 30-second safety countdown after a confirmed sudden speed drop.
+     * Only allowed when [TimerStatus.MONITORING] is active for [journeyId].
      */
     fun startCountdown(
         journeyId: String,
@@ -138,6 +160,9 @@ class SafetyTimerManager(
         }
         if (state.journeyId == journeyId && state.status == TimerStatus.COUNTDOWN_ACTIVE) {
             return StartCountdownResult.AlreadyActive
+        }
+        if (state.journeyId != journeyId || state.status != TimerStatus.MONITORING) {
+            return StartCountdownResult.NotMonitoring
         }
 
         val deadline = nowMs + config.countdownDurationMs
@@ -188,7 +213,7 @@ class SafetyTimerManager(
     }
 
     /**
-     * Cancels an active countdown because the driver tapped "I'm safe".
+     * Cancels an active countdown because the driver tapped "I'm safe" and returns to monitoring.
      * Returns true if an active countdown was cancelled.
      */
     fun cancelAsSafe(): Boolean {
@@ -196,7 +221,7 @@ class SafetyTimerManager(
             return false
         }
         state = state.copy(
-            status = TimerStatus.CANCELLED,
+            status = TimerStatus.MONITORING,
             deadlineEpochMs = 0L,
             extensionsUsed = 0
         )
@@ -205,7 +230,8 @@ class SafetyTimerManager(
     }
 
     /**
-     * Auto-cancels an active countdown if a valid (accuracy <= 25 m) fix shows recovery speed.
+     * Auto-cancels an active countdown if a valid (accuracy <= 25 m) fix shows recovery speed
+     * and returns to monitoring.
      */
     fun onSpeedUpdate(
         speedKmh: Double,
@@ -221,7 +247,7 @@ class SafetyTimerManager(
             speedKmh >= config.recoverySpeedKmh
         ) {
             state = state.copy(
-                status = TimerStatus.CANCELLED,
+                status = TimerStatus.MONITORING,
                 deadlineEpochMs = 0L,
                 extensionsUsed = 0
             )

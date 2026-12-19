@@ -37,5 +37,5 @@ Kaushik
 
 ### Notes
 - Follow `.gemini/rules/ai-constraints.md`: write all code strictly inside `workspace/part-2/`.
-- Rebuilt standalone Android module (`com.evati.part2`) from repo specs with pure Kotlin detection/timer/contract/permission logic, Android service & Compose UI glue, manifest permissions snippet, `README.md`, `ASSUMPTIONS.md`, and 4 JUnit 4 test suites (21 test methods total).
-- Local Gradle compilation and `:app:testDebugUnitTest` could not run on this machine (only JRE 1.8 is installed; no JDK 17, Gradle, `kotlinc`, or Android SDK). Run `gradle wrapper --gradle-version 8.9 && ./gradlew :app:testDebugUnitTest` on a dev machine with JDK 17 and Android SDK 35.
+- Rebuilt standalone Android module (`com.evati.part2`) from repo specs with pure Kotlin detection/timer/contract/permission logic, Android service & Compose UI glue, manifest permissions snippet, `README.md`, `ASSUMPTIONS.md`, and 4 JUnit 4 test suites.
+- Verified with JDK 17.0.21.1, Gradle 8.9 wrapper, and Android SDK 35 (`platforms;android-35`, `build-tools;35.0.0`) after fixing 5 defects (Kotlin plugin id, `MONITORING` guard, refuse stop during countdown, `canUseFullScreenIntent()` on API 34+, and runtime permission request / `POST_NOTIFICATIONS` guard on API 33+): `:app:testDebugUnitTest` passed 23/23 (0 failures, 0 errors), `:app:assembleDebug` passed, `:app:lintDebug` passed with 0 errors and 28 warnings.
