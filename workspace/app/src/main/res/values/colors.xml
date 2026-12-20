@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="evati_primary">#0B57D0</color>
+    <color name="evati_surface">#F8FAFC</color>
+    <color name="marker_hospital">#D32F2F</color>
+    <color name="marker_ambulance">#E65100</color>
+    <color name="marker_shop">#1565C0</color>
+    <color name="marker_emergency_service">#2E7D32</color>
+    <color name="marker_recent_accident">#B71C1C</color>
+    <color name="marker_nearby_alert">#F57F17</color>
+</resources>

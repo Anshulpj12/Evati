@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Evati</string>
+    <string name="channel_monitoring_name">Journey Monitoring</string>
+    <string name="channel_monitoring_desc">Persistent notification while GPS speed monitoring is active.</string>
+    <string name="channel_safety_alert_name">Crash Safety Check</string>
+    <string name="channel_safety_alert_desc">Urgent countdown alerts asking if you are safe after a sudden speed drop.</string>
+    <string name="action_im_safe">I\'m Safe</string>
+    <string name="action_extend_timer">Extend +1 min</string>
+    <string name="action_manual_sos">SOS Now</string>
+    <string name="safety_map_title">Safety Map</string>
+    <string name="offline_cache_ready">Offline map ready</string>
+    <string name="offline_cache_downloading">Caching 100 km safety zone</string>
+</resources>

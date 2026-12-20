@@ -6,20 +6,20 @@
     {
       "part_number": 1,
       "title": "Driver Auth, Home Dashboard & Journey History",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "assigned_to": "anshul prajapati",
       "claimed_at": "2026-12-18T01:56:01+05:30",
-      "completed_at": null,
+      "completed_at": "2026-12-20T16:33:59+05:30",
       "file": ".hackathon/parts/part-1.md",
       "workspace": "workspace/part-1/"
     },
     {
       "part_number": 2,
       "title": "Background GPS Monitoring, Crash Detection & Safety Timer",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "assigned_to": "Kaushik",
       "claimed_at": "2026-12-20T00:55:21+05:30",
-      "completed_at": null,
+      "completed_at": "2026-12-20T16:33:59+05:30",
       "file": ".hackathon/parts/part-2.md",
       "workspace": "workspace/part-2/"
     },
