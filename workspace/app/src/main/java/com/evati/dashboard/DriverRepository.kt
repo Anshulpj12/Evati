@@ -49,13 +49,14 @@ class FirebaseDriverRepository(
     }
 
     override suspend fun loadDriverData(session: AuthSession): Result<Unit> {
-        if (session.isPreviewDemo || firestore == null) {
+        val db = firestore
+        if (session.isPreviewDemo || db == null) {
             seedDemoIfNeeded(session)
             return Result.success(Unit)
         }
 
         return runCatching {
-            val driverDoc = firestore.collection("drivers").document(session.uid).get().await()
+            val driverDoc = db.collection("drivers").document(session.uid).get().await()
             val loadedProfile = driverDoc.toObject(DriverProfile::class.java)
                 ?: DriverProfile(
                     uid = session.uid,
@@ -66,7 +67,7 @@ class FirebaseDriverRepository(
                 )
             _profileState.value = loadedProfile
 
-            val vehiclesSnapshot = firestore.collection("drivers")
+            val vehiclesSnapshot = db.collection("drivers")
                 .document(session.uid)
                 .collection("vehicles")
                 .get()
@@ -78,11 +79,12 @@ class FirebaseDriverRepository(
     override suspend fun saveProfile(profile: DriverProfile, isPreviewDemo: Boolean): Result<DriverProfile> {
         val updated = profile.copy(updatedAtEpochMs = System.currentTimeMillis())
         _profileState.value = updated
-        if (isPreviewDemo || firestore == null) {
+        val db = firestore
+        if (isPreviewDemo || db == null) {
             return Result.success(updated)
         }
         return runCatching {
-            firestore.collection("drivers")
+            db.collection("drivers")
                 .document(updated.uid)
                 .set(updated, SetOptions.merge())
                 .await()
@@ -122,12 +124,13 @@ class FirebaseDriverRepository(
             )
         }
 
-        if (isPreviewDemo || firestore == null) {
+        val db = firestore
+        if (isPreviewDemo || db == null) {
             return Result.success(finalVehicle)
         }
 
         return runCatching {
-            val driverRef = firestore.collection("drivers").document(finalVehicle.driverUid)
+            val driverRef = db.collection("drivers").document(finalVehicle.driverUid)
             driverRef.collection("vehicles")
                 .document(finalVehicle.vehicleId)
                 .set(finalVehicle)
@@ -152,13 +155,14 @@ class FirebaseDriverRepository(
             updatedAtEpochMs = System.currentTimeMillis(),
         )
 
-        if (isPreviewDemo || firestore == null) {
+        val db = firestore
+        if (isPreviewDemo || db == null) {
             return Result.success(Unit)
         }
 
         return runCatching {
-            val driverRef = firestore.collection("drivers").document(driverUid)
-            val batch = firestore.batch()
+            val driverRef = db.collection("drivers").document(driverUid)
+            val batch = db.batch()
             _vehiclesState.value.forEach { v ->
                 val ref = driverRef.collection("vehicles").document(v.vehicleId)
                 batch.set(ref, mapOf("isActive" to (v.vehicleId == vehicleId)), SetOptions.merge())

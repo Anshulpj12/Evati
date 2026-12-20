@@ -19,6 +19,27 @@ venv/
 # Build
 dist/
 build/
+**/build/
 *.exe
 *.dll
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+local.properties
+**/local.properties
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+
+# Firebase local config & logs (commit google-services.json.example instead)
+workspace/app/google-services.json
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
 

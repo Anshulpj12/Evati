@@ -35,14 +35,16 @@ Evati is a unified Android + Firebase emergency safety platform combining driver
 
 ## Android Studio Setup
 
-1. Open the **`workspace/`** directory in **Android Studio** (AGP `8.7.3`, Kotlin `2.0.21`, JDK `17`, `minSdk = 26`, `targetSdk = 35`).
+1. Open the **`workspace/`** directory in **Android Studio** (Gradle `9.7.1`, AGP `9.5.3` with built-in Kotlin, Kotlin `2.4.0`, KSP `2.3.15`, Room `2.7.1`, `google-services` `4.6.0`, JDK `17+`, `minSdk = 26`, `targetSdk = 35`).
 2. Let Gradle sync. `workspace/app/build.gradle.kts` conditionally applies `com.google.gms.google-services` only if `google-services.json` is present, so the project compiles immediately out of the box in **Offline Preview Demo Mode**.
 3. To enable live Firebase Auth, Firestore, Cloud Functions, and FCM:
    - Register an Android app in Firebase Console with package name **`com.evati`**.
-   - Download `google-services.json` and place it at:
+   - Enable **Authentication → Email/Password** and **Firestore Database** (Standard edition).
+   - Copy `workspace/app/google-services.json.example` as a reference, or place your downloaded `google-services.json` at:
      ```text
      workspace/app/google-services.json
      ```
+     (`workspace/app/google-services.json` is gitignored so your project config stays local.)
    - Sync Gradle and rebuild.
 
 ---

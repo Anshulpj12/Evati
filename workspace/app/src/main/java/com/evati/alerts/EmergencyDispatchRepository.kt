@@ -649,7 +649,7 @@ class FirebaseEmergencyDispatchRepository(context: Context) : EmergencyDispatchR
             .await()
 
         @Suppress("UNCHECKED_CAST")
-        val resultMap = result.data as? Map<String, Any?> ?: emptyMap()
+        val resultMap = result.getData() as? Map<String, Any?> ?: emptyMap()
         val alertId = resultMap["alertId"]?.toString()?.takeIf { it.isNotBlank() } ?: generatedAlertId
 
         @Suppress("UNCHECKED_CAST")
